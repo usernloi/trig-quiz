@@ -530,6 +530,8 @@
     let mode;
     if (state.level === 'easy') {
       mode = 'side';
+    } else if (state.level === 'medium') {
+      mode = 'angle';
     } else {
       mode = Math.random() < 0.5 ? 'side' : 'angle';
     }
@@ -595,14 +597,17 @@
 
   function submitAnswer() {
     const input = document.getElementById('answerInput');
-    const val = parseFloat(input.value);
+    const raw = input.value.trim();
+    const val = Number(raw);
     const feedback = document.getElementById('feedback');
     const { correct, isAngle } = state.current;
     const unit = isAngle ? '°' : '';
 
-    if (isNaN(val)) {
-      feedback.textContent = `Enter a number. Correct answer: ${correct}${unit}`;
+    if (!raw || !Number.isFinite(val)) {
+      feedback.textContent = 'Enter a valid number to continue.';
       feedback.className = 'feedback show wrong';
+      input.focus();
+      return;
     } else if (Math.abs(val - correct) <= 0.5) {
       state.score++;
       state.sessionScore++;
